@@ -89,3 +89,9 @@ Each decision and why we made it. Newest discoveries are folded in where they be
 - **Guard:** a pre-commit check (`.githooks/pre-commit` → `scripts/check-private.mjs`) blocks commits whose added lines contain network addresses (except localhost), emails, UUIDs, WHOOP serials, MAC/bridge ids, or secrets, and blocks any file in `.env`, `tokens/` or `data/`. Tested by trying to commit a fake address, which was blocked.
 - **Limits:** it can't recognize health numbers or names. Rule of thumb: real values only in `.env`, `tokens/`, `data/`; everything committed uses placeholders or made-up examples.
 - **Also worth turning on:** GitHub's Secret Protection and push protection in the repo settings, which catch known token formats.
+
+## WHOOP history download
+
+- **Added 2026-12-05:** `npm run whoop:history` pulls every past WHOOP day (cycle), recovery, sleep and workout into `data/history/` (gitignored). Each kind gets a CSV for tinkering plus the raw JSON, so we can add a field later without downloading again. Safe to re-run, it rewrites from scratch.
+- **Left out on purpose:** calories, body measurements, profile. A WHOOP "cycle" is one physiological day (wake to wake), not a menstrual cycle. WHOOP's menstrual tracking isn't in the API.
+- **First pull:** about 9 months (March to December 2026). Every column filled except workout distance and altitude, which only show up on GPS workouts.

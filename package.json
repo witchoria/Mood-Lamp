@@ -10,7 +10,8 @@
     "color": "node --env-file-if-exists=.env scripts/hue-color.mjs",
     "whoop:login": "node --env-file-if-exists=.env scripts/whoop-login.mjs",
     "whoop:check": "node --env-file-if-exists=.env scripts/whoop-check.mjs",
-    "hr:test": "node experiments/node-heart-rate-test.mjs",
+    "whoop:history": "node --env-file-if-exists=.env scripts/whoop-history.mjs",
+    "hr:test": "node scripts/hr-test.mjs",
     "test": "node --test \"tests/*.test.mjs\"",
     "start": "node --env-file-if-exists=.env mood-lamp.mjs",
     "privacy": "node scripts/check-private.mjs --all"

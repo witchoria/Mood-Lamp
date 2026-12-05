@@ -43,13 +43,11 @@ WHOOP strap ──Bluetooth──▶ PC (mood-lamp.mjs) ──▶ Hue Bridge ─
 | `mood-lamp.mjs` | The main program (`npm start`) |
 | `lib/` | Small focused pieces: `mood.mjs` (colors, smoothing), `lamp.mjs` (when to update lights), `strap.mjs` (Bluetooth), `heart-rate.mjs` (decoding heartbeats), `baseline.mjs` (resting HR), `settings.mjs` (saved colors and lamps), `logger.mjs` (CSV logs), `hue.mjs` and `whoop.mjs` (the two APIs), `env.mjs` (saving to `.env`) |
 | `public/dashboard.html` | The dashboard page |
-| `scripts/` | One-off setup commands (pair, lights, color, WHOOP login and check) |
-| `experiments/` | The two heart rate tests (Chrome page and no-browser script) |
+| `scripts/` | One-off commands (pair, lights, color, heart rate test, WHOOP login, check and history download) |
 | `tests/` | Automated tests (`npm test`) |
 | `.githooks/pre-commit`, `scripts/check-private.mjs`, `lib/privacy.mjs` | The privacy check that runs before every commit |
 | `.privacy-allow` | Harmless things the privacy check should ignore |
 | `project/` | These notes |
-| `docs/superpowers/` | The V1 design spec and build plan |
 | `.env` | 🔒 Secrets: Hue key, WHOOP client ID and secret. Never committed |
 | `tokens/` | 🔒 WHOOP login tokens. Never committed |
 | `data/` | 🔒 Your heart rate logs, saved resting HR, dashboard settings. Never committed |
@@ -75,6 +73,7 @@ WHOOP strap ──Bluetooth──▶ PC (mood-lamp.mjs) ──▶ Hue Bridge ─
 | `npm run whoop:login` | One time: log in to WHOOP in the browser |
 | `npm run whoop:check` | Show resting heart rate, HRV, today's strain and steps |
 | `npm run hr:test` | Read heart rate over Bluetooth for 60 seconds, no browser |
+| `npm run whoop:history` | Download your whole WHOOP history (days, recovery, sleep, workouts) into `data/history/` |
 | `npm start` | Run the mood lamp. Dashboard at http://localhost:8788. Stop with Ctrl+C |
 | `npm test` | Run the unit tests |
 | `npm run privacy` | Scan every file for private-looking data (also runs automatically before each commit) |

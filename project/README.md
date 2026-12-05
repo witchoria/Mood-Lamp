@@ -8,7 +8,6 @@ Start here when coming back to this project. These notes hold the context: what 
 | [decisions.md](decisions.md) | Every V1 decision and the reasoning, plus what we learned from research and tests |
 | [roadmap.md](roadmap.md) | What's next: 1.1 sharing with friends (own keys, Claude setup), 1.2 shared WHOOP app, auto-start, stress vs movement, Raspberry Pi, iPhone, more light |
 
-The original V1 design spec and build plan live in [../docs/superpowers/](../docs/superpowers/). They're a record of the plan; `decisions.md` has the current state.
 
 ## Ground rules for this project
 
