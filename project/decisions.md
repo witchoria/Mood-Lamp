@@ -16,6 +16,14 @@ Each decision and why we made it. Newest discoveries are folded in where they be
 - Heart rate arrives smoothly, about once a second.
 - Beat-to-beat timing also arrives, but it's noisy (missed and doubled beats, gaps in the data), which makes live HRV unreliable. **Decision:** heart rate is the main signal, and live HRV waits for later, with filtering.
 
+## Who listens to Bluetooth: Node, no browser (level 1)
+
+- The first test used Chrome, which needs an open tab and a Connect click every time.
+- **Chosen for V1:** a background Node program reads Bluetooth itself, using `@stoprocent/noble` 2.8.0. It ships a ready-made Windows build (nothing to compile) and uses Windows' own Bluetooth, so the PC's Bluetooth driver isn't touched. Install: 61 packages, 0 vulnerabilities.
+- **Proven 2026-12-05:** found the strap, connected, and got 60 readings in 60 seconds with no browser.
+- **Backup:** Python + `bleak` if the Node library ever breaks.
+- The dashboard page is optional and only shows status plus the preview slider.
+
 ## The palette: cool to warm
 
 - Options were a classic mood ring rainbow, cool to warm, or one signature color using intensity.
@@ -58,7 +66,7 @@ Colors blend smoothly between these stops. Brightness stays at 60% so only color
 
 ## Tools and safety
 
-- **Node.js** is already installed and Python isn't, so the code is JavaScript. So far there are zero installed packages.
+- **Node.js** is already installed and Python isn't, so the code is JavaScript. The only installed package is the Bluetooth library.
 - **Secrets** live in `.env` (Hue key, WHOOP client ID and secret) and `tokens/` (WHOOP tokens), both ignored by git. Scripts write `.env` themselves so secrets never get pasted in chat.
 - **Git:** this folder uses a personal name and email set only for this repo. Pushes use a dedicated SSH key for witchoria, set only in this folder, because the `gh` tool and GitHub Desktop are logged in as the work account.
 - **Repo is public:** no personal health numbers or home network details go in committed files.

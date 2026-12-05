@@ -44,6 +44,7 @@ WHOOP strap ──Bluetooth──▶ PC ──▶ Hue Bridge ──▶ Hue color
 | `npm run color -- "#ff6600" 70` | Set the lamp to a color and brightness |
 | `npm run whoop:login` | One time: log in to WHOOP in the browser |
 | `npm run whoop:check` | Show resting heart rate, HRV, today's strain and steps |
+| `npm run hr:test` | Read heart rate over Bluetooth for 60 seconds, no browser |
 | `git push` | Back up to GitHub (witchoria) |
 
 ## Status
@@ -53,5 +54,6 @@ WHOOP strap ──Bluetooth──▶ PC ──▶ Hue Bridge ──▶ Hue color
 | 1. Control the Hue lamp from the PC | ✅ Done |
 | 2. Read live heart rate over Bluetooth (browser test) | ✅ Done |
 | 3. Connect to the WHOOP API | ✅ Done |
-| 4. V1 mood lamp + logger | 🔜 Next. Deciding whether the heartbeat is read by Chrome or by a background program (see roadmap, level 1) |
-| 5. Stress vs movement, using logged data | Later |
+| 4. Read heart rate with no browser (level 1 test) | ✅ Done |
+| 5. V1 mood lamp + logger | 🔜 Building |
+| 6. Stress vs movement, using logged data | Later |

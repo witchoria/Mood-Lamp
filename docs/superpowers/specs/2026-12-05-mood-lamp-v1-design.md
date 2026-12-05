@@ -14,17 +14,19 @@ The "Hue color lamp" glows with Victoria's live heart rate compared to her WHOOP
 - WHOOP API v2 login works with `http://localhost:8787/callback`; `lib/whoop.mjs` refreshes and saves rotated tokens.
 - Resting HR is available from the latest scored recovery. Cycle `step_count` freshness is unknown (it showed a very low count mid-morning).
 
-## Architecture
+## Architecture (updated: level 1, no browser)
 
 ```
-WHOOP strap -> Chrome page (Web Bluetooth) -> local Node server -> Hue Bridge -> lamp
-                                                    |
-                                                    +-> WHOOP API (baseline + 5 min polls) -> data/ log
+WHOOP strap -> Node (Bluetooth via @stoprocent/noble) -> Hue Bridge -> lamp
+                  |
+                  +-> WHOOP API (baseline + 5 min polls) -> data/ log
+                  +-> optional dashboard page at http://localhost:8788 (status + preview slider)
 ```
 
-- **Chrome page** (`public/lamp.html`, served by the Node server at `http://localhost:8788`): connects to the strap, forwards each heart rate reading to the server, shows live HR, smoothed HR, baseline, current color, and a preview slider. Does no color math and holds no secrets.
-- **Node server** (`server.mjs`, zero dependencies): receives readings, smooths, maps to color, updates the lamp, polls WHOOP, writes logs.
-- Start with `npm start`; it opens the page. User clicks Connect each session (a Chrome requirement).
+- **One Node program** (`mood-lamp.mjs`, started with `npm start`): finds the strap over Bluetooth, reconnects by itself when the strap drops or comes back in range, smooths, maps to color, updates the lamp, polls WHOOP, writes logs.
+- **Bluetooth:** `@stoprocent/noble` 2.8.0, which ships a prebuilt Windows x64 binary and uses Windows' own Bluetooth stack (no driver changes). Proven on 2026-12-05: about 1 reading per second from the WHOOP MG with no browser. Backup if it ever breaks: Python + `bleak`.
+- **Dashboard** (`public/dashboard.html`): optional. Shows live HR, smoothed HR, baseline, current color, and the preview slider. Closing it doesn't stop the lamp.
+- Auto-start with Windows (Task Scheduler) is a follow-up once V1 feels right.
 
 ## Units
 
@@ -35,10 +37,11 @@ WHOOP strap -> Chrome page (Web Bluetooth) -> local Node server -> Hue Bridge ->
 | Lamp driver | `lib/lamp.mjs` | sends color to Hue at most every 5 s, skips tiny changes, 4 s fade |
 | Baseline | `lib/baseline.mjs` | resting HR from latest SCORED recovery; fetched at start and refreshed hourly (so a new morning score is picked up) |
 | Logger | `lib/logger.mjs` | appends CSV rows to `data/YYYY-MM-DD-*.csv` |
-| Server | `server.mjs` | wires it all together, HTTP endpoints, timers |
-| Page | `public/lamp.html` | Bluetooth, display, preview slider |
+| Strap | `lib/strap.mjs` | scan, connect, subscribe, auto-reconnect; emits heart rate readings |
+| Main | `mood-lamp.mjs` | wires it all together, timers, dashboard endpoints |
+| Dashboard | `public/dashboard.html` | status display, preview slider |
 
-Existing `lib/hue.mjs`, `lib/whoop.mjs`, `lib/env.mjs` are reused.
+Existing `lib/hue.mjs`, `lib/whoop.mjs`, `lib/env.mjs`, `lib/heart-rate.mjs` are reused.
 
 ## Color scale
 
@@ -57,9 +60,9 @@ Linear blend in RGB between neighboring stops. Brightness fixed at 60%. Stops li
 
 - **Smoothing:** EMA with about 2 minute time constant. First reading seeds the average.
 - **Lamp updates:** at most every 5 s; skip if the new color is nearly identical to the last one sent.
-- **Preview mode:** slider on the page sends a fake heart rate; while preview is on, live readings are logged but do not drive the lamp.
+- **Preview mode:** slider on the dashboard sends a fake heart rate; while preview is on, live readings are logged but do not drive the lamp.
 - **No heartbeat for 5 minutes:** lamp fades to neutral warm white (`color_temperature` about 370 mirek, 40%).
-- **No baseline yet** (WHOOP unscored or unreachable): use the last known value saved in `data/baseline.json`; if none, show the HR on the page and keep the lamp neutral, with a message.
+- **No baseline yet** (WHOOP unscored or unreachable): use the last known value saved in `data/baseline.json`; if none, show the HR in the terminal and dashboard and keep the lamp neutral, with a message.
 
 ## Logging (`data/`, gitignored)
 
@@ -71,7 +74,7 @@ Linear blend in RGB between neighboring stops. Brightness fixed at 60%. Stops li
 
 - Hue errors: logged to the terminal, retried on the next update; never crash the server.
 - WHOOP errors (including 429): logged, skipped until the next poll.
-- Bluetooth disconnect: page shows it and offers Connect again; server falls back to the no-heartbeat rule.
+- Bluetooth disconnect: the program goes back to scanning and reconnects by itself; meanwhile the no-heartbeat rule applies.
 
 ## Testing
 
@@ -80,4 +83,4 @@ Linear blend in RGB between neighboring stops. Brightness fixed at 60%. Stops li
 
 ## Out of scope for V1
 
-Live HRV, exercise detection, the five candles, running without the browser, working away from home.
+Live HRV, exercise detection, the five candles, auto-start with Windows, always-on hardware, working away from home.
