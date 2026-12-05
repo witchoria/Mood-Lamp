@@ -7,6 +7,8 @@
   "scripts": {
     "pair": "node --env-file-if-exists=.env scripts/hue-pair.mjs",
     "lights": "node --env-file-if-exists=.env scripts/hue-lights.mjs",
-    "color": "node --env-file-if-exists=.env scripts/hue-color.mjs"
+    "color": "node --env-file-if-exists=.env scripts/hue-color.mjs",
+    "whoop:login": "node --env-file-if-exists=.env scripts/whoop-login.mjs",
+    "whoop:check": "node --env-file-if-exists=.env scripts/whoop-check.mjs"
   }
 }
