@@ -5,11 +5,11 @@ Status: built. During testing we changed a few things: vivid colors instead of p
 
 ## Goal
 
-The "Hue color lamp" glows with Victoria's live heart rate compared to her WHOOP resting heart rate, cool blue when calm and ember red when revved. A logger records heart rate and WHOOP data so we can later design a better stress signal (especially telling stress apart from movement). Personal ambient display, not medical.
+Chosen Hue lights glow with Victoria's live heart rate compared to her WHOOP resting heart rate, deep blue when calm and red when very revved. A logger records heart rate and WHOOP data so we can later design a better stress signal (especially telling stress apart from movement). Personal ambient display, not medical.
 
 ## Already proven
 
-- WHOOP MG heart rate broadcast reaches the PC over Bluetooth via Chrome Web Bluetooth (about 1 reading per second). Beat-to-beat data arrives but is too noisy for live HRV.
+- WHOOP MG heart rate broadcast reaches the PC over Bluetooth, first tested in Chrome (Web Bluetooth), then with no browser (about 1 reading per second). Beat-to-beat data arrives but is too noisy for live HRV.
 - Hue Bridge (CLIP v2) is paired; light can be set from Node (`lib/hue.mjs`).
 - WHOOP API v2 login works with `http://localhost:8787/callback`; `lib/whoop.mjs` refreshes and saves rotated tokens.
 - Resting HR is available from the latest scored recovery. Cycle `step_count` freshness is unknown (it showed a very low count mid-morning).
@@ -25,7 +25,7 @@ WHOOP strap -> Node (Bluetooth via @stoprocent/noble) -> Hue Bridge -> lamp
 
 - **One Node program** (`mood-lamp.mjs`, started with `npm start`): finds the strap over Bluetooth, reconnects by itself when the strap drops or comes back in range, smooths, maps to color, updates the lamp, polls WHOOP, writes logs.
 - **Bluetooth:** `@stoprocent/noble` 2.8.0, which ships a prebuilt Windows x64 binary and uses Windows' own Bluetooth stack (no driver changes). Proven on 2026-12-05: about 1 reading per second from the WHOOP MG with no browser. Backup if it ever breaks: Python + `bleak`.
-- **Dashboard** (`public/dashboard.html`): optional. Shows live HR, smoothed HR, baseline, current color, and the preview slider. Closing it doesn't stop the lamp.
+- **Dashboard** (`public/dashboard.html`): optional. Shows live HR, smoothed HR, baseline, current color, a gradient scale with a live marker, a color wheel per range, the preview slider, and a checklist of which Hue color lights show the mood (all selected lights get the same color). Closing it doesn't stop the lamp.
 - Auto-start with Windows (Task Scheduler) is a follow-up once V1 feels right.
 
 ## Units
@@ -47,14 +47,16 @@ Existing `lib/hue.mjs`, `lib/whoop.mjs`, `lib/env.mjs`, `lib/heart-rate.mjs` are
 
 `delta = smoothedHR - restingHR`
 
-| delta (bpm) | color | hex |
-|---|---|---|
-| 0 or below | soft blue | `#5b8def` |
-| +12 | peach | `#ffb38a` |
-| +25 | amber | `#ff8c1a` |
-| +40 or above | ember red | `#d7261e` |
+| delta (bpm) | name | default color | hex |
+|---|---|---|---|
+| 0 or below | Calm | deep blue | `#1e5bff` |
+| +12 | Lifted | pink-coral | `#ff5e7a` |
+| +25 | Revved | golden amber | `#ffa000` |
+| +40 or above | Very revved | red | `#ff1a1a` |
 
-Linear blend in RGB between neighboring stops. Brightness fixed at 60%. Stops live in one list so tuning is a one-line change.
+Linear blend in RGB between neighboring stops. Brightness fixed at 60%. Thresholds are fixed in `lib/mood.mjs` (`THRESHOLDS`); colors are the user's choice, saved in `data/settings.json` (`lib/settings.mjs`) and picked on the dashboard with a color wheel per range.
+
+Changed during build: the first palette was pastel (`#5b8def`, `#ffb38a`, `#ff8c1a`, `#d7261e`) and looked white on the lamp, since Hue only gets a color's xy direction. Defaults are now vivid, chosen by measuring distance from white and gaps between neighbors on the lamp's color map.
 
 ## Behavior
 

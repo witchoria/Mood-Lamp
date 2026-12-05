@@ -1,19 +1,19 @@
 # Mood Lamp: project notes
 
-Start here when coming back to this project. These notes hold the context: what we're building, what we decided and why, and where it could go next.
+Start here when coming back to this project. These notes hold the context: what we built, what we decided and why, and where it could go next.
 
 | File | What's in it |
 |---|---|
-| [overview.md](overview.md) | What Mood Lamp is, how it works, how to run it, status |
+| [overview.md](overview.md) | What Mood Lamp is, how it works, where things live, commands, status, known gaps |
 | [decisions.md](decisions.md) | Every V1 decision and the reasoning, plus what we learned from research and tests |
-| [roadmap.md](roadmap.md) | Where it could go: running without the browser, always on, working away from home, smarter stress |
+| [roadmap.md](roadmap.md) | What's next: auto-start, stress vs movement, always-on hardware, working away from home, more light |
 
-The detailed technical spec lives in [../docs/superpowers/specs/](../docs/superpowers/specs/).
+The original V1 design spec and build plan live in [../docs/superpowers/](../docs/superpowers/). They're a record of the plan; `decisions.md` has the current state.
 
 ## Ground rules for this project
 
 - Personal ambient display, not a medical tool.
 - Secrets (Hue app key, WHOOP client secret, WHOOP tokens) only live in `.env` and `tokens/`, which git ignores. Never in code, never pasted in chat.
-- Health logs live in `data/`, also ignored by git. The repo is public.
+- Health logs and settings live in `data/`, also ignored by git. The repo is public, so no personal health numbers or home network details go in committed files.
 - Pushes go to the personal GitHub account (witchoria) using a dedicated SSH key set up only for this folder. The `gh` tool and GitHub Desktop on this PC are the work account, so they're never used here.
 - Keep it simple. No new hardware unless it solves a real problem.
