@@ -24,7 +24,9 @@
   h2 { font-size:15px; margin:0 0 12px; }
   select { font:inherit; padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--text); width:100%; }
   .stops { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-top:14px; }
-  .stop { display:grid; gap:4px; justify-items:center; font-size:13px; color:var(--muted); }
+  .stop { display:grid; gap:2px; justify-items:center; text-align:center; font-size:13px; color:var(--muted); }
+  .stop strong { color:var(--text); font-weight:600; margin-top:4px; }
+  .hint { font-size:13px; color:var(--muted); margin:12px 0 0; }
   .stop input[type=color] { width:100%; height:48px; border:1px solid var(--line); border-radius:10px; padding:0; background:none; cursor:pointer; }
   .lights { display:grid; gap:8px; }
   .error { color:#dc2626; margin:8px 0 0; min-height:1em; }
@@ -58,6 +60,7 @@
     <h2>Colors</h2>
     <select id="preset"></select>
     <div class="stops" id="stops"></div>
+    <p class="hint">Colors blend smoothly between neighbors. Ranges follow your resting heart rate from WHOOP<span id="restingNote"></span>.</p>
   </div>
 
   <div class="card">
@@ -80,6 +83,10 @@
       $("strap").textContent = s.strap;
       $("swatch").style.background = s.color ?? "#e9d8bd";
       $("swatch").textContent = s.mode;
+      if (s.resting !== resting) {
+        resting = s.resting;
+        drawRanges();
+      }
     } catch {
       $("swatch").textContent = "Mood Lamp isn't running";
     }
@@ -100,8 +107,28 @@
   });
 
   // ---- Colors and lamps ----
-  const LABELS = ["calm", "+12", "+25", "+40"];
+  const NAMES = ["Calm", "Lifted", "Revved", "Very revved"];
   let settings = null;
+  let resting = null;
+
+  // The heart rates each color covers, e.g. "72–84 bpm" when resting is 60.
+  function rangeText(i) {
+    const t = settings.thresholds;
+    const lo = t[i];
+    const hi = i + 1 < t.length ? t[i + 1] - 1 : null;
+    if (resting == null) {
+      if (i === 0) return `up to +${hi} above resting`;
+      return hi == null ? `+${lo} or more` : `+${lo} to +${hi}`;
+    }
+    if (i === 0) return `under ${resting + hi + 1} bpm`;
+    return hi == null ? `${resting + lo}+ bpm` : `${resting + lo}–${resting + hi} bpm`;
+  }
+
+  function drawRanges() {
+    if (!settings) return;
+    document.querySelectorAll("[data-range]").forEach((el) => (el.textContent = rangeText(Number(el.dataset.range))));
+    $("restingNote").textContent = resting == null ? "" : ` (${resting} bpm today)`;
+  }
 
   async function saveSettings(patch) {
     $("settingsError").textContent = "";
@@ -123,8 +150,10 @@
     $("preset").innerHTML = options.join("");
     $("preset").value = settings.preset;
     $("stops").innerHTML = settings.colors
-      .map((c, i) => `<label class="stop"><input type="color" data-i="${i}" value="${c}">${LABELS[i]}</label>`)
+      .map((c, i) => `<label class="stop"><input type="color" data-i="${i}" value="${c}">` +
+        `<strong>${NAMES[i]}</strong><span data-range="${i}"></span></label>`)
       .join("");
+    drawRanges();
     $("stops").querySelectorAll("input").forEach((input) =>
       input.addEventListener("change", () => {
         const colors = [...settings.colors];
