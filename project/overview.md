@@ -2,11 +2,22 @@
 
 ## The idea
 
-A mood ring for your body. One Philips Hue light, the **Hue color lamp**, glows with live heart rate from a WHOOP strap:
+A mood ring for your body. Your chosen Hue lights glow with live heart rate from a WHOOP strap, all showing the same color:
 
-- **Cool soft blue** when your heart rate sits near your resting heart rate (calm)
-- **Peach, then amber** as it climbs
-- **Ember red** when you're well above resting (very revved)
+- **Deep blue** when your heart rate sits near your resting heart rate (calm)
+- **Pink-coral, then golden amber** as it climbs (lifted, revved)
+- **Red** when you're well above resting (very revved)
+
+All four colors can be changed on the dashboard with a color wheel.
+
+## The dashboard (http://localhost:8788)
+
+- Live heart rate, smoothed heart rate, WHOOP resting heart rate, distance above resting, strap status
+- A gradient bar showing how the four colors blend across heart rates, with a "you are here" marker
+- Four color squares (Calm, Lifted, Revved, Very revved) with their real bpm ranges. Click one to pick a color on a wheel. Reset colors returns to the defaults
+- Preview mode: drag a pretend heart rate to see colors on the lamps
+- Lamp checklist: tick which Hue lights show your mood
+- Closing the dashboard doesn't stop the lamp
 
 Resting heart rate comes from the WHOOP API each morning, so "calm" adjusts to how your body is doing that day.
 
@@ -45,6 +56,8 @@ WHOOP strap ──Bluetooth──▶ PC ──▶ Hue Bridge ──▶ Hue color
 | `npm run whoop:login` | One time: log in to WHOOP in the browser |
 | `npm run whoop:check` | Show resting heart rate, HRV, today's strain and steps |
 | `npm run hr:test` | Read heart rate over Bluetooth for 60 seconds, no browser |
+| `npm start` | Run the mood lamp. Dashboard at http://localhost:8788. Stop with Ctrl+C |
+| `npm test` | Run the unit tests |
 | `git push` | Back up to GitHub (witchoria) |
 
 ## Status
@@ -55,5 +68,5 @@ WHOOP strap ──Bluetooth──▶ PC ──▶ Hue Bridge ──▶ Hue color
 | 2. Read live heart rate over Bluetooth (browser test) | ✅ Done |
 | 3. Connect to the WHOOP API | ✅ Done |
 | 4. Read heart rate with no browser (level 1 test) | ✅ Done |
-| 5. V1 mood lamp + logger | 🔜 Building |
+| 5. V1 mood lamp + logger + dashboard | ✅ Done |
 | 6. Stress vs movement, using logged data | Later |

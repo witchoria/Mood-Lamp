@@ -2,11 +2,17 @@
 
 Where Mood Lamp could go after V1. Each level builds on the last.
 
-## V1 (now): mood lamp + logger
+## V1 (done): mood lamp + logger + dashboard
 
-Live heart rate vs WHOOP resting heart rate, cool to warm colors, preview slider, data logger. See [decisions.md](decisions.md).
+Live heart rate over Bluetooth with no browser, compared to WHOOP resting heart rate. Vivid cool to warm colors you can change with a color wheel, a gradient scale, preview slider, choice of lamps, and a data logger. See [decisions.md](decisions.md).
 
-## Level 1: no browser
+## Next small things
+
+- Auto-start with Windows (Task Scheduler), so the lamp runs without opening a terminal.
+- Look at a couple of days of logs and decide how to tell stress apart from moving around.
+- Maybe make the range distances (+12, +25, +40) adjustable.
+
+## Level 1: no browser ✅ (done in V1)
 
 **What changes:** a background program reads Bluetooth itself, so Chrome no longer has to.
 
@@ -40,4 +46,4 @@ Bluetooth only reaches about one room, so away from home the phone has to relay 
 
 ## More light
 
-- The five Hue color candles: maybe a ripple, a breathing pulse at your heart rate, or a history (each candle shows a different hour).
+- The candles can already join in with the same color. Fancier ideas: a ripple, a breathing pulse at your heart rate, or a history (each candle shows a different hour).

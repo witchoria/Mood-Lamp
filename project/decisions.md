@@ -24,19 +24,31 @@ Each decision and why we made it. Newest discoveries are folded in where they be
 - **Backup:** Python + `bleak` if the Node library ever breaks.
 - The dashboard page is optional and only shows status plus the preview slider.
 
-## The palette: cool to warm
+## Colors: cool to warm, vivid, yours to change
 
 - Options were a classic mood ring rainbow, cool to warm, or one signature color using intensity.
 - **Chosen:** cool to warm, because it's the easiest to remember at a glance (calm is cool, revved is hot).
+- **Lesson from the real lamp:** the first palette was pastel, and the lamp looked white. A Hue lamp only gets a color's direction (xy), not how pale it is, so pastels land next to white. **Colors must be vivid** to show up in a room. We measured each candidate's distance from white on the lamp's color map, and the gap between neighbors, before choosing.
+- **Defaults (vivid):**
 
-| Above resting HR | Color | Hex |
-|---|---|---|
-| 0 or below | soft blue | `#5b8def` |
-| +12 bpm | peach | `#ffb38a` |
-| +25 bpm | amber | `#ff8c1a` |
-| +40 bpm or more | ember red | `#d7261e` |
+| Range (above resting) | Name | Default | Hex |
+|---|---|---|---|
+| under +12 | Calm | deep blue | `#1e5bff` |
+| +12 to +24 | Lifted | pink-coral | `#ff5e7a` |
+| +25 to +39 | Revved | golden amber | `#ffa000` |
+| +40 and up | Very revved | red | `#ff1a1a` |
 
-Colors blend smoothly between these stops. Brightness stays at 60% so only color carries meaning. The stops are a starting point, to be tuned on the real lamp with a preview slider.
+- **Customizing:** we tried preset palettes in a dropdown, then dropped them. The four squares are the whole color UI: click one, pick on a Hue-style color wheel (edge = vivid, center = pale, with a warning when too pale), and save. Reset colors returns to the defaults. The lamps don't change while picking.
+- **Blending:** smooth. Every heart rate gets an in-between color (for example blue to pink passes through purple). We considered four solid colors, and kept the blend. The dashboard's gradient bar shows exactly how it blends.
+- **Ranges are distances from resting HR,** so the bpm numbers move with each morning's WHOOP resting heart rate. The dashboard shows the real bpm for each range.
+- Brightness stays at 60% so only color carries meaning.
+
+## Which lamps
+
+- Any of the Hue color lights can show the mood (lamp and candles 1 to 5), picked with a checklist on the dashboard. At least one must stay selected.
+- **All selected lamps show the same color,** since it's one mood. Ripples or spreads across the candles are roadmap ideas.
+- Hue handles about 10 commands per second, so preview slows slightly when many lamps are selected. Unticked lamps keep their last color.
+- Settings (colors, lamps) are saved in `data/settings.json`.
 
 ## The baseline: resting heart rate from the WHOOP API
 
@@ -54,8 +66,7 @@ Colors blend smoothly between these stops. Brightness stays at 60% so only color
 
 - Update at most every 5 seconds, only when the color actually changes, with a 4-second fade.
 - Preview slider: drag a fake heart rate to see colors on the lamp. Real readings are still logged but don't drive the lamp while previewing.
-- No heartbeat for 5 minutes: fade to a gentle neutral white.
-- Only the Hue color lamp for now. The five Hue color candles are out of scope.
+- No heartbeat for 5 minutes (or right after starting, before the first heartbeat): fade to a gentle neutral white.
 
 ## Access and APIs
 

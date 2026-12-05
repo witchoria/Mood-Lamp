@@ -1,7 +1,7 @@
 # Mood Lamp V1: design
 
 Date: 2026-12-05
-Status: approved in conversation, pending review of this write-up
+Status: built. During testing we changed a few things: vivid colors instead of pastels, a color wheel per range instead of fixed stops, a gradient scale, and a lamp checklist. See `project/decisions.md` for the current state.
 
 ## Goal
 
