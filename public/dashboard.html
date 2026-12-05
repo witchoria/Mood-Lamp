@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mood Lamp</title>
+<style>
+  :root { --bg:#f6f3ef; --card:#fff; --text:#1d1b19; --muted:#6f6a64; --line:#e4ded6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#141312; --card:#1e1c1a; --text:#f1ede8; --muted:#a39d96; --line:#34302c; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui,"Segoe UI",sans-serif; padding:32px 16px; }
+  main { max-width:560px; margin:0 auto; display:grid; gap:16px; }
+  h1 { font-size:20px; margin:0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; }
+  .swatch { height:140px; border-radius:12px; transition:background 1.5s; display:flex; align-items:flex-end; padding:14px; color:#fff; font-weight:600; text-shadow:0 1px 3px rgba(0,0,0,.4); }
+  .big { font-size:56px; font-weight:700; line-height:1; font-variant-numeric:tabular-nums; }
+  .big small { font-size:16px; color:var(--muted); font-weight:500; }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:6px 16px; margin:0; }
+  dt { color:var(--muted); } dd { margin:0; font-variant-numeric:tabular-nums; }
+  .legend { display:flex; gap:8px; flex-wrap:wrap; font-size:13px; color:var(--muted); }
+  .legend span { display:inline-flex; align-items:center; gap:6px; }
+  .legend i { width:14px; height:14px; border-radius:4px; display:inline-block; }
+  input[type=range] { width:100%; }
+  label { display:flex; gap:8px; align-items:center; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Mood Lamp</h1>
+
+  <div class="card">
+    <div class="swatch" id="swatch">starting...</div>
+  </div>
+
+  <div class="card">
+    <div class="big"><span id="bpm">--</span> <small>bpm now</small></div>
+    <dl style="margin-top:14px">
+      <dt>Smoothed</dt><dd id="smoothed">-</dd>
+      <dt>Resting (WHOOP)</dt><dd id="resting">-</dd>
+      <dt>Above resting</dt><dd id="delta">-</dd>
+      <dt>Strap</dt><dd id="strap">-</dd>
+    </dl>
+  </div>
+
+  <div class="card">
+    <label><input type="checkbox" id="previewOn"> Preview mode (try a heart rate on the lamp)</label>
+    <input type="range" id="slider" min="50" max="150" value="70" disabled>
+    <div id="sliderValue" style="color:var(--muted)">70 bpm</div>
+    <div class="legend" style="margin-top:12px">
+      <span><i style="background:#5b8def"></i>calm</span>
+      <span><i style="background:#ffb38a"></i>+12</span>
+      <span><i style="background:#ff8c1a"></i>+25</span>
+      <span><i style="background:#d7261e"></i>+40</span>
+    </div>
+  </div>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n, unit = "") => (n == null ? "-" : Math.round(n * 10) / 10 + unit);
+
+  async function refresh() {
+    try {
+      const s = await (await fetch("/api/state")).json();
+      $("bpm").textContent = s.bpm ?? "--";
+      $("smoothed").textContent = fmt(s.smoothed, " bpm");
+      $("resting").textContent = fmt(s.resting, " bpm");
+      $("delta").textContent = s.delta == null ? "-" : (s.delta >= 0 ? "+" : "") + fmt(s.delta, " bpm");
+      $("strap").textContent = s.strap;
+      $("swatch").style.background = s.color ?? "#e9d8bd";
+      $("swatch").textContent = s.mode;
+    } catch {
+      $("swatch").textContent = "Mood Lamp isn't running";
+    }
+  }
+  setInterval(refresh, 1000);
+  refresh();
+
+  const sendPreview = (bpm) =>
+    fetch("/api/preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bpm }) });
+
+  $("previewOn").addEventListener("change", (e) => {
+    $("slider").disabled = !e.target.checked;
+    sendPreview(e.target.checked ? Number($("slider").value) : null);
+  });
+  $("slider").addEventListener("input", (e) => {
+    $("sliderValue").textContent = e.target.value + " bpm";
+    sendPreview(Number(e.target.value));
+  });
+</script>
+</body>
+</html>
