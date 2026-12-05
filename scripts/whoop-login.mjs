@@ -58,7 +58,14 @@ server.listen(8787, "127.0.0.1", () => {
   console.log("Opening WHOOP in your browser. Log in and tap Allow.");
   console.log("If nothing opens, paste this into your browser:\n" + url.toString());
   // Opens the URL in your default browser without the shell mangling the "&"s.
-  spawn("rundll32", ["url.dll,FileProtocolHandler", url.toString()], { detached: true, stdio: "ignore" }).unref();
+  const [cmd, ...args] =
+    process.platform === "win32" ? ["rundll32", "url.dll,FileProtocolHandler"]
+    : process.platform === "darwin" ? ["open"]
+    : ["xdg-open"];
+  const opener = spawn(cmd, [...args, url.toString()], { detached: true, stdio: "ignore" });
+  // If the browser can't be opened, the link printed above still works.
+  opener.on("error", () => console.log("Couldn't open a browser. Copy the link above instead."));
+  opener.unref();
 });
 
 server.on("error", (err) => {
