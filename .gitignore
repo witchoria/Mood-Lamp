@@ -8,3 +8,6 @@ node_modules/
 
 # Personal health logs: never commit
 data/
+
+# Personal Claude Code settings
+.claude/settings.local.json

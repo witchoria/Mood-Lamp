@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Edit(./.env)",
+      "Write(./.env)",
+      "Read(./tokens/**)",
+      "Edit(./tokens/**)",
+      "Write(./tokens/**)",
+      "Bash(cat .env*)",
+      "Bash(type .env*)",
+      "Bash(more .env*)",
+      "Bash(cat tokens/*)",
+      "Bash(type tokens*)"
+    ]
+  }
+}
