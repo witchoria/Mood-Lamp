@@ -5,7 +5,7 @@ Status: built. During testing we changed a few things: vivid colors instead of p
 
 ## Goal
 
-Chosen Hue lights glow with Victoria's live heart rate compared to her WHOOP resting heart rate, deep blue when calm and red when very revved. A logger records heart rate and WHOOP data so we can later design a better stress signal (especially telling stress apart from movement). Personal ambient display, not medical.
+Chosen Hue lights glow with the owner's live heart rate compared to their WHOOP resting heart rate, deep blue when calm and red when very revved. A logger records heart rate and WHOOP data so we can later design a better stress signal (especially telling stress apart from movement). Personal ambient display, not medical.
 
 ## Already proven
 
