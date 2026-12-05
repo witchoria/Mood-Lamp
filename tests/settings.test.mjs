@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { createSettings } from "../lib/settings.mjs";
@@ -58,6 +58,23 @@ test("get returns a copy, so callers can't change saved settings by accident", (
   const s = createSettings({ file: tempFile(), defaults: defaults() });
   s.get().lights.push("sneaky");
   assert.deepEqual(s.get().lights, ["lamp-1"]);
+});
+
+test("a saved preset picks up that preset's latest colors", () => {
+  const file = tempFile();
+  writeFileSync(file, JSON.stringify({ preset: "cool-to-warm", colors: ["#111111", "#222222", "#333333", "#444444"], lights: ["lamp-1"] }));
+  const s = createSettings({ file, defaults: defaults() });
+  assert.equal(s.get().preset, "cool-to-warm");
+  assert.deepEqual(s.get().colors, PRESETS["cool-to-warm"].colors);
+});
+
+test("saved custom colors stay exactly as they were", () => {
+  const file = tempFile();
+  const mine = ["#111111", "#222222", "#333333", "#444444"];
+  writeFileSync(file, JSON.stringify({ preset: "custom", colors: mine, lights: ["lamp-1"] }));
+  const s = createSettings({ file, defaults: defaults() });
+  assert.equal(s.get().preset, "custom");
+  assert.deepEqual(s.get().colors, mine);
 });
 
 test("every preset has four valid colors", () => {
