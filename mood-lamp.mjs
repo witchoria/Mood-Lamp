@@ -5,10 +5,11 @@
 import http from "node:http";
 import { readFileSync } from "node:fs";
 import { createStrap } from "./lib/strap.mjs";
-import { createSmoother, colorFor } from "./lib/mood.mjs";
+import { createSmoother, colorFor, stopsFrom, PRESETS, THRESHOLDS } from "./lib/mood.mjs";
 import { createLamp } from "./lib/lamp.mjs";
 import { createBaseline } from "./lib/baseline.mjs";
 import { createLogger } from "./lib/logger.mjs";
+import { createSettings } from "./lib/settings.mjs";
 import { hueRequest } from "./lib/hue.mjs";
 import { whoopGet } from "./lib/whoop.mjs";
 
@@ -32,10 +33,22 @@ const baseline = createBaseline({
   file: new URL("./data/baseline.json", import.meta.url),
   onError: (err) => console.warn("WHOOP baseline:", err.message),
 });
+const settings = createSettings({
+  file: new URL("./data/settings.json", import.meta.url),
+  defaults: { preset: "cool-to-warm", colors: [...PRESETS["cool-to-warm"].colors], lights: [lightId] },
+});
+const moodColor = (delta) => colorFor(delta, stopsFrom(settings.get().colors));
+
+// Every selected lamp gets the same color.
+async function setLight(id, body) {
+  const reply = await hueRequest("PUT", `/clip/v2/resource/light/${id}`, body);
+  if (reply.errors?.length) throw new Error(reply.errors.map((e) => e.description).join("; "));
+}
 const lamp = createLamp({
   send: async (body) => {
-    const reply = await hueRequest("PUT", `/clip/v2/resource/light/${lightId}`, body);
-    if (reply.errors?.length) throw new Error(reply.errors.map((e) => e.description).join("; "));
+    const results = await Promise.allSettled(settings.get().lights.map((id) => setLight(id, body)));
+    const failed = results.find((r) => r.status === "rejected");
+    if (failed) throw failed.reason;
   },
 });
 const strap = createStrap();
@@ -51,9 +64,11 @@ function render() {
 
   const bpm = previewing ? state.preview : state.smoothed;
   state.delta = bpm - state.resting;
-  state.color = colorFor(state.delta);
+  state.color = moodColor(state.delta);
   state.mode = previewing ? "preview" : "live";
-  lamp.show(state.color, previewing ? { minIntervalMs: 400, fadeMs: 400 } : {});
+  // Hue handles about 10 commands a second, so preview slows down a bit with more lamps.
+  const previewInterval = Math.max(400, settings.get().lights.length * 150);
+  lamp.show(state.color, previewing ? { minIntervalMs: previewInterval, fadeMs: 400 } : {});
 }
 
 function goNeutral(reason) {
@@ -81,7 +96,7 @@ strap.events.on("reading", ({ bpm }) => {
     smoothed: state.smoothed,
     resting: state.resting,
     delta: liveDelta,
-    color: liveDelta == null ? null : colorFor(liveDelta),
+    color: liveDelta == null ? null : moodColor(liveDelta),
     preview: state.preview != null,
   });
 });
@@ -105,27 +120,61 @@ function printStatus() {
 }
 
 const dashboard = new URL("./public/dashboard.html", import.meta.url);
+
+const sendJson = (res, status, data) =>
+  res.writeHead(status, { "Content-Type": "application/json" }).end(JSON.stringify(data));
+
+function readJson(req) {
+  return new Promise((resolve, reject) => {
+    let body = "";
+    req.on("data", (c) => (body += c));
+    req.on("end", () => {
+      try {
+        resolve(JSON.parse(body || "{}"));
+      } catch (err) {
+        reject(err);
+      }
+    });
+  });
+}
+
+async function listLights() {
+  const reply = await hueRequest("GET", "/clip/v2/resource/light");
+  if (reply.errors?.length) throw new Error(reply.errors.map((e) => e.description).join("; "));
+  return reply.data
+    .filter((l) => l.color) // only lamps that can show colors
+    .map((l) => ({ id: l.id, name: l.metadata.name }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 http
-  .createServer((req, res) => {
-    if (req.method === "GET" && req.url === "/") {
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }).end(readFileSync(dashboard));
-    } else if (req.method === "GET" && req.url === "/api/state") {
-      res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(state));
-    } else if (req.method === "POST" && req.url === "/api/preview") {
-      let body = "";
-      req.on("data", (c) => (body += c));
-      req.on("end", () => {
-        try {
-          const { bpm } = JSON.parse(body || "{}");
-          state.preview = Number.isFinite(bpm) ? bpm : null;
-          render();
-          res.writeHead(204).end();
-        } catch {
-          res.writeHead(400).end();
-        }
-      });
-    } else {
-      res.writeHead(404).end();
+  .createServer(async (req, res) => {
+    try {
+      if (req.method === "GET" && req.url === "/") {
+        res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }).end(readFileSync(dashboard));
+      } else if (req.method === "GET" && req.url === "/api/state") {
+        sendJson(res, 200, state);
+      } else if (req.method === "POST" && req.url === "/api/preview") {
+        const { bpm } = await readJson(req);
+        state.preview = Number.isFinite(bpm) ? bpm : null;
+        render();
+        res.writeHead(204).end();
+      } else if (req.method === "GET" && req.url === "/api/settings") {
+        sendJson(res, 200, { ...settings.get(), thresholds: THRESHOLDS, presets: PRESETS });
+      } else if (req.method === "PUT" && req.url === "/api/settings") {
+        const before = settings.get();
+        const next = settings.update(await readJson(req));
+        // New lamps or new colors should show up right away.
+        if (next.lights.join() !== before.lights.join() || next.colors.join() !== before.colors.join()) lamp.reset();
+        render();
+        sendJson(res, 200, next);
+      } else if (req.method === "GET" && req.url === "/api/lights") {
+        sendJson(res, 200, await listLights());
+      } else {
+        res.writeHead(404).end();
+      }
+    } catch (err) {
+      sendJson(res, 400, { error: err.message });
     }
   })
   .listen(PORT, "127.0.0.1", () => console.log(`Dashboard (optional): http://localhost:${PORT}`));

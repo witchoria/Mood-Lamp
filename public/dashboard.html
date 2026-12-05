@@ -19,11 +19,15 @@
   .big small { font-size:16px; color:var(--muted); font-weight:500; }
   dl { display:grid; grid-template-columns:auto 1fr; gap:6px 16px; margin:0; }
   dt { color:var(--muted); } dd { margin:0; font-variant-numeric:tabular-nums; }
-  .legend { display:flex; gap:8px; flex-wrap:wrap; font-size:13px; color:var(--muted); }
-  .legend span { display:inline-flex; align-items:center; gap:6px; }
-  .legend i { width:14px; height:14px; border-radius:4px; display:inline-block; }
   input[type=range] { width:100%; }
   label { display:flex; gap:8px; align-items:center; }
+  h2 { font-size:15px; margin:0 0 12px; }
+  select { font:inherit; padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--text); width:100%; }
+  .stops { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-top:14px; }
+  .stop { display:grid; gap:4px; justify-items:center; font-size:13px; color:var(--muted); }
+  .stop input[type=color] { width:100%; height:48px; border:1px solid var(--line); border-radius:10px; padding:0; background:none; cursor:pointer; }
+  .lights { display:grid; gap:8px; }
+  .error { color:#dc2626; margin:8px 0 0; min-height:1em; }
 </style>
 </head>
 <body>
@@ -48,12 +52,18 @@
     <label><input type="checkbox" id="previewOn"> Preview mode (try a heart rate on the lamp)</label>
     <input type="range" id="slider" min="50" max="150" value="70" disabled>
     <div id="sliderValue" style="color:var(--muted)">70 bpm</div>
-    <div class="legend" style="margin-top:12px">
-      <span><i style="background:#5b8def"></i>calm</span>
-      <span><i style="background:#ffb38a"></i>+12</span>
-      <span><i style="background:#ff8c1a"></i>+25</span>
-      <span><i style="background:#d7261e"></i>+40</span>
-    </div>
+  </div>
+
+  <div class="card">
+    <h2>Colors</h2>
+    <select id="preset"></select>
+    <div class="stops" id="stops"></div>
+  </div>
+
+  <div class="card">
+    <h2>Lamps showing my mood</h2>
+    <div id="lights" class="lights">Loading lamps...</div>
+    <p id="settingsError" class="error"></p>
   </div>
 </main>
 <script>
@@ -88,6 +98,69 @@
     $("sliderValue").textContent = e.target.value + " bpm";
     sendPreview(Number(e.target.value));
   });
+
+  // ---- Colors and lamps ----
+  const LABELS = ["calm", "+12", "+25", "+40"];
+  let settings = null;
+
+  async function saveSettings(patch) {
+    $("settingsError").textContent = "";
+    const res = await fetch("/api/settings", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(patch),
+    });
+    const body = await res.json();
+    if (!res.ok) $("settingsError").textContent = body.error;
+    else settings = { ...settings, ...body };
+    drawColors();
+    drawLightChecks();
+  }
+
+  function drawColors() {
+    const options = Object.entries(settings.presets).map(([key, p]) => `<option value="${key}">${p.name}</option>`);
+    if (settings.preset === "custom") options.push('<option value="custom">Custom</option>');
+    $("preset").innerHTML = options.join("");
+    $("preset").value = settings.preset;
+    $("stops").innerHTML = settings.colors
+      .map((c, i) => `<label class="stop"><input type="color" data-i="${i}" value="${c}">${LABELS[i]}</label>`)
+      .join("");
+    $("stops").querySelectorAll("input").forEach((input) =>
+      input.addEventListener("change", () => {
+        const colors = [...settings.colors];
+        colors[Number(input.dataset.i)] = input.value;
+        saveSettings({ colors });
+      })
+    );
+  }
+
+  let lights = [];
+  function drawLightChecks() {
+    if (!lights.length) return;
+    $("lights").innerHTML = lights
+      .map((l) => `<label><input type="checkbox" value="${l.id}" ${settings.lights.includes(l.id) ? "checked" : ""}> ${l.name}</label>`)
+      .join("");
+    $("lights").querySelectorAll("input").forEach((box) =>
+      box.addEventListener("change", () => {
+        const chosen = [...$("lights").querySelectorAll("input:checked")].map((b) => b.value);
+        saveSettings({ lights: chosen });
+      })
+    );
+  }
+
+  $("preset").addEventListener("change", (e) => saveSettings({ preset: e.target.value }));
+
+  (async () => {
+    settings = await (await fetch("/api/settings")).json();
+    drawColors();
+    const res = await fetch("/api/lights");
+    if (res.ok) {
+      lights = await res.json();
+      drawLightChecks();
+    } else {
+      $("lights").textContent = "Couldn't reach the Hue Bridge to list lamps.";
+    }
+  })();
 </script>
 </body>
 </html>
