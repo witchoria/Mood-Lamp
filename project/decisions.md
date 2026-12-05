@@ -29,13 +29,13 @@ Each decision and why we made it. Newest discoveries are folded in where they be
 - Options were a classic mood ring rainbow, cool to warm, or one signature color using intensity.
 - **Chosen:** cool to warm, because it's the easiest to remember at a glance (calm is cool, revved is hot).
 - **Lesson from the real lamp:** the first palette was pastel, and the lamp looked white. A Hue lamp only gets a color's direction (xy), not how pale it is, so pastels land next to white. **Colors must be vivid** to show up in a room. We measured each candidate's distance from white on the lamp's color map, and the gap between neighbors, before choosing.
-- **Defaults (vivid):** updated 2026-12-05 to the palette picked on the dashboard. The first defaults were deep blue `#1e5bff`, pink-coral `#ff5e7a`, golden amber `#ffa000`, red `#ff1a1a`.
+- **Defaults (vivid):** updated 2026-12-05 to the palette picked on the dashboard. Revved changed from peach `#ffaa7e` to orange `#ff7e3a` the same day. The first defaults were deep blue `#1e5bff`, pink-coral `#ff5e7a`, golden amber `#ffa000`, red `#ff1a1a`.
 
 | Range (above resting) | Name | Default | Hex |
 |---|---|---|---|
 | under +12 | Calm | violet | `#822cff` |
 | +12 to +24 | Lifted | bright blue | `#1e7cff` |
-| +25 to +39 | Revved | peach | `#ffaa7e` |
+| +25 to +39 | Revved | orange | `#ff7e3a` |
 | +40 and up | Very revved | red | `#ff1a1a` |
 
 - **Customizing:** we tried preset palettes in a dropdown, then dropped them. The four squares are the whole color UI: click one, pick on a Hue-style color wheel (edge = vivid, center = pale, with a warning when too pale), and save. Reset colors returns to the defaults. The lamps don't change while picking.

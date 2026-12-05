@@ -1,6 +1,6 @@
 # Mood Lamp
 
-A mood ring for your body. Philips Hue lights glow with your live heart rate from a WHOOP strap: violet when you're calm, shifting through blue and peach to red as your heart rate climbs above your resting heart rate. You can pick your own four colors on the dashboard.
+A mood ring for your body. Philips Hue lights glow with your live heart rate from a WHOOP strap: violet when you're calm, shifting through blue and orange to red as your heart rate climbs above your resting heart rate. You can pick your own four colors on the dashboard.
 
 A personal hobby project and ambient light, not a medical device.
 
