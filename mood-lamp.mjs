@@ -5,7 +5,7 @@
 import http from "node:http";
 import { readFileSync } from "node:fs";
 import { createStrap } from "./lib/strap.mjs";
-import { createSmoother, colorFor, stopsFrom, PRESETS, THRESHOLDS } from "./lib/mood.mjs";
+import { createSmoother, colorFor, stopsFrom, DEFAULT_COLORS, THRESHOLDS } from "./lib/mood.mjs";
 import { createLamp } from "./lib/lamp.mjs";
 import { createBaseline } from "./lib/baseline.mjs";
 import { createLogger } from "./lib/logger.mjs";
@@ -35,7 +35,7 @@ const baseline = createBaseline({
 });
 const settings = createSettings({
   file: new URL("./data/settings.json", import.meta.url),
-  defaults: { preset: "cool-to-warm", colors: [...PRESETS["cool-to-warm"].colors], lights: [lightId] },
+  defaults: { colors: [...DEFAULT_COLORS], lights: [lightId] },
 });
 const moodColor = (delta) => colorFor(delta, stopsFrom(settings.get().colors));
 
@@ -160,7 +160,7 @@ http
         render();
         res.writeHead(204).end();
       } else if (req.method === "GET" && req.url === "/api/settings") {
-        sendJson(res, 200, { ...settings.get(), thresholds: THRESHOLDS, presets: PRESETS });
+        sendJson(res, 200, { ...settings.get(), thresholds: THRESHOLDS, defaultColors: DEFAULT_COLORS });
       } else if (req.method === "PUT" && req.url === "/api/settings") {
         const before = settings.get();
         const next = settings.update(await readJson(req));

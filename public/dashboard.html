@@ -22,12 +22,29 @@
   input[type=range] { width:100%; }
   label { display:flex; gap:8px; align-items:center; }
   h2 { font-size:15px; margin:0 0 12px; }
-  select { font:inherit; padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--text); width:100%; }
-  .stops { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-top:14px; }
-  .stop { display:grid; gap:2px; justify-items:center; text-align:center; font-size:13px; color:var(--muted); }
-  .stop strong { color:var(--text); font-weight:600; margin-top:4px; }
   .hint { font-size:13px; color:var(--muted); margin:12px 0 0; }
-  .stop input[type=color] { width:100%; height:48px; border:1px solid var(--line); border-radius:10px; padding:0; background:none; cursor:pointer; }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .row.end { justify-content:flex-end; }
+  .stops { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
+  .stop { display:grid; gap:2px; justify-items:center; text-align:center; font:inherit; font-size:13px; color:var(--muted);
+          background:none; border:0; padding:6px 2px; border-radius:12px; cursor:pointer; }
+  .stop:hover, .stop:focus-visible { background:var(--line); outline:none; }
+  .stop strong { color:var(--text); font-weight:600; margin-top:4px; }
+  .chip { display:block; width:100%; height:48px; border-radius:10px; border:1px solid var(--line); }
+  .big-chip { width:48px; height:32px; flex:none; }
+  button { font:inherit; font-weight:600; border:0; border-radius:10px; padding:10px 16px; background:var(--text); color:var(--bg); cursor:pointer; }
+  button.secondary { background:var(--line); color:var(--text); }
+  button.link { background:none; color:var(--muted); padding:0; font-weight:500; font-size:13px; text-decoration:underline; }
+  dialog { border:0; border-radius:16px; padding:0; background:var(--card); color:var(--text); max-width:calc(100vw - 32px); }
+  dialog::backdrop { background:rgba(0,0,0,.45); }
+  .picker { padding:20px; display:grid; gap:14px; width:300px; max-width:100%; }
+  .picker h2 { margin:0; }
+  .wheel-wrap { position:relative; width:260px; height:260px; margin:0 auto; touch-action:none; }
+  #wheel { width:260px; height:260px; border-radius:50%; cursor:crosshair; display:block; }
+  .dot { position:absolute; width:22px; height:22px; margin:-11px 0 0 -11px; border-radius:50%; border:3px solid #fff;
+         box-shadow:0 0 0 1px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.3); pointer-events:none; }
+  .warn { font-size:13px; color:#b45309; margin:0; min-height:2.6em; visibility:hidden; }
+  .warn.show { visibility:visible; }
   .lights { display:grid; gap:8px; }
   .error { color:#dc2626; margin:8px 0 0; min-height:1em; }
 </style>
@@ -57,11 +74,29 @@
   </div>
 
   <div class="card">
-    <h2>Colors</h2>
-    <select id="preset"></select>
+    <h2 class="row">Colors <button class="link" id="resetColors" type="button">Reset colors</button></h2>
     <div class="stops" id="stops"></div>
-    <p class="hint">Colors blend smoothly between neighbors. Ranges follow your resting heart rate from WHOOP<span id="restingNote"></span>.</p>
+    <p class="hint">Click a color to change it. Colors blend smoothly between neighbors. Ranges follow your resting heart rate from WHOOP<span id="restingNote"></span>.</p>
   </div>
+
+  <dialog id="picker">
+    <form method="dialog" class="picker">
+      <h2 id="pickerTitle">Color</h2>
+      <div class="wheel-wrap">
+        <canvas id="wheel" width="260" height="260" aria-label="Color wheel"></canvas>
+        <div class="dot" id="dot"></div>
+      </div>
+      <div class="row">
+        <span class="chip big-chip" id="pickerChip"></span>
+        <code id="pickerHex"></code>
+      </div>
+      <p class="warn" id="paleWarn">Pale colors look white on a Hue lamp. Drag toward the edge for a stronger color.</p>
+      <div class="row end">
+        <button value="cancel" class="secondary">Cancel</button>
+        <button value="save" id="pickerSave">Save</button>
+      </div>
+    </form>
+  </dialog>
 
   <div class="card">
     <h2>Lamps showing my mood</h2>
@@ -145,23 +180,100 @@
   }
 
   function drawColors() {
-    const options = Object.entries(settings.presets).map(([key, p]) => `<option value="${key}">${p.name}</option>`);
-    if (settings.preset === "custom") options.push('<option value="custom">Custom</option>');
-    $("preset").innerHTML = options.join("");
-    $("preset").value = settings.preset;
     $("stops").innerHTML = settings.colors
-      .map((c, i) => `<label class="stop"><input type="color" data-i="${i}" value="${c}">` +
-        `<strong>${NAMES[i]}</strong><span data-range="${i}"></span></label>`)
+      .map((c, i) => `<button type="button" class="stop" data-i="${i}"><span class="chip" style="background:${c}"></span>` +
+        `<strong>${NAMES[i]}</strong><span data-range="${i}"></span></button>`)
       .join("");
     drawRanges();
-    $("stops").querySelectorAll("input").forEach((input) =>
-      input.addEventListener("change", () => {
-        const colors = [...settings.colors];
-        colors[Number(input.dataset.i)] = input.value;
-        saveSettings({ colors });
-      })
+    $("stops").querySelectorAll(".stop").forEach((btn) =>
+      btn.addEventListener("click", () => openPicker(Number(btn.dataset.i)))
     );
   }
+
+  $("resetColors").addEventListener("click", () => saveSettings({ colors: settings.defaultColors }));
+
+  // ---- Color wheel ----
+  // Around the wheel is the hue; distance from the center is how vivid it is.
+  // Brightness stays at full, since the lamp's brightness is set separately.
+  const SIZE = 260, R = SIZE / 2, PALE = 0.45;
+  const wheel = $("wheel");
+
+  function hsvToRgb(h, s, v) {
+    const f = (n) => {
+      const k = (n + h / 60) % 6;
+      return v - v * s * Math.max(0, Math.min(k, 4 - k, 1));
+    };
+    return [f(5), f(3), f(1)].map((x) => Math.round(x * 255));
+  }
+  function hexToHs(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => c / 255);
+    const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+    let h = 0;
+    if (d) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return { h: (h * 60 + 360) % 360, s: max ? d / max : 0 };
+  }
+  const rgbHex = (rgb) => "#" + rgb.map((c) => c.toString(16).padStart(2, "0")).join("");
+
+  (function drawWheel() {
+    const ctx = wheel.getContext("2d");
+    const img = ctx.createImageData(SIZE, SIZE);
+    for (let y = 0; y < SIZE; y++) {
+      for (let x = 0; x < SIZE; x++) {
+        const dx = x + 0.5 - R, dy = y + 0.5 - R, d = Math.hypot(dx, dy);
+        if (d > R) continue;
+        const [r, g, b] = hsvToRgb((Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360, d / R, 1);
+        const i = (y * SIZE + x) * 4;
+        img.data.set([r, g, b, Math.min(255, (R - d) * 255)], i);
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  })();
+
+  let picking = { index: 0, h: 0, s: 1 };
+
+  function showPick() {
+    const { h, s } = picking;
+    const hex = rgbHex(hsvToRgb(h, s, 1));
+    const a = (h * Math.PI) / 180;
+    $("dot").style.left = R + Math.cos(a) * s * R + "px";
+    $("dot").style.top = R + Math.sin(a) * s * R + "px";
+    $("dot").style.background = hex;
+    $("pickerChip").style.background = hex;
+    $("pickerHex").textContent = hex;
+    $("paleWarn").classList.toggle("show", s < PALE);
+    picking.hex = hex;
+  }
+
+  function pickAt(e) {
+    const box = wheel.getBoundingClientRect();
+    const dx = e.clientX - box.left - R, dy = e.clientY - box.top - R;
+    picking.h = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
+    picking.s = Math.min(1, Math.hypot(dx, dy) / R);
+    showPick();
+  }
+
+  wheel.addEventListener("pointerdown", (e) => {
+    wheel.setPointerCapture(e.pointerId);
+    pickAt(e);
+  });
+  wheel.addEventListener("pointermove", (e) => {
+    if (wheel.hasPointerCapture(e.pointerId)) pickAt(e);
+  });
+
+  function openPicker(index) {
+    picking = { index, ...hexToHs(settings.colors[index]) };
+    $("pickerTitle").textContent = `${NAMES[index]} color · ${rangeText(index)}`;
+    showPick();
+    $("picker").showModal();
+  }
+
+  $("picker").addEventListener("close", () => {
+    if ($("picker").returnValue !== "save") return;
+    const colors = [...settings.colors];
+    colors[picking.index] = picking.hex;
+    saveSettings({ colors });
+  });
 
   let lights = [];
   function drawLightChecks() {
@@ -177,7 +289,6 @@
     );
   }
 
-  $("preset").addEventListener("change", (e) => saveSettings({ preset: e.target.value }));
 
   (async () => {
     settings = await (await fetch("/api/settings")).json();
