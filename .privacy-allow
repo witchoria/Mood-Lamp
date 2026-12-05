@@ -1,0 +1,5 @@
+# Harmless things the privacy check may flag. One per line.
+# Exact text to allow, or file:path to skip a whole file.
+
+# The privacy tests are full of made-up private-looking values on purpose.
+file:tests/privacy.test.mjs

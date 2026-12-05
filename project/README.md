@@ -14,6 +14,7 @@ The original V1 design spec and build plan live in [../docs/superpowers/](../doc
 
 - Personal ambient display, not a medical tool.
 - Secrets (Hue app key, WHOOP client secret, WHOOP tokens) only live in `.env` and `tokens/`, which git ignores. Never in code, never pasted in chat.
-- Health logs and settings live in `data/`, also ignored by git. The repo is public, so no personal health numbers or home network details go in committed files.
+- Health logs and settings live in `data/`, also ignored by git. The repo is public, so no personal health numbers or home network details go in committed files. Use placeholders (`<bridge-ip>`) or made-up example values.
+- **A privacy check runs before every commit** and blocks network addresses, emails, device ids and serials, hardware addresses, secrets, and anything from `.env`, `tokens/` or `data/`. It can't spot health numbers or names, so those still rely on habit. Run it on everything with `npm run privacy`. False alarms go in `.privacy-allow`. In a fresh clone, switch it on with `git config core.hooksPath .githooks`.
 - Pushes go to the personal GitHub account (witchoria) using a dedicated SSH key set up only for this folder. The `gh` tool and GitHub Desktop on this PC are the work account, so they're never used here.
 - Keep it simple. No new hardware unless it solves a real problem.

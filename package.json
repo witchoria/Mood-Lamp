@@ -12,7 +12,8 @@
     "whoop:check": "node --env-file-if-exists=.env scripts/whoop-check.mjs",
     "hr:test": "node experiments/node-heart-rate-test.mjs",
     "test": "node --test \"tests/*.test.mjs\"",
-    "start": "node --env-file-if-exists=.env mood-lamp.mjs"
+    "start": "node --env-file-if-exists=.env mood-lamp.mjs",
+    "privacy": "node scripts/check-private.mjs --all"
   },
   "dependencies": {
     "@stoprocent/noble": "^2.8.0"

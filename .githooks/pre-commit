@@ -1,0 +1,3 @@
+#!/bin/sh
+# Runs before every commit. Blocks commits that contain private-looking data.
+exec node scripts/check-private.mjs

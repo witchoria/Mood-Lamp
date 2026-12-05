@@ -23,6 +23,8 @@ You'll need a WHOOP strap, a Hue Bridge with color lights, a PC with Bluetooth L
 
 Secrets stay in `.env` and `tokens/`, and logs stay in `data/`. All three are gitignored.
 
+To switch on the privacy check that runs before each commit: `git config core.hooksPath .githooks`. Scan everything any time with `npm run privacy`.
+
 ## More
 
 Project notes, decisions and roadmap: [project/](project/). Privacy: [PRIVACY.md](PRIVACY.md).

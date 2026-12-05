@@ -46,6 +46,8 @@ WHOOP strap ──Bluetooth──▶ PC (mood-lamp.mjs) ──▶ Hue Bridge ─
 | `scripts/` | One-off setup commands (pair, lights, color, WHOOP login and check) |
 | `experiments/` | The two heart rate tests (Chrome page and no-browser script) |
 | `tests/` | Automated tests (`npm test`) |
+| `.githooks/pre-commit`, `scripts/check-private.mjs`, `lib/privacy.mjs` | The privacy check that runs before every commit |
+| `.privacy-allow` | Harmless things the privacy check should ignore |
 | `project/` | These notes |
 | `docs/superpowers/` | The V1 design spec and build plan |
 | `.env` | 🔒 Secrets: Hue key, WHOOP client ID and secret. Never committed |
@@ -75,6 +77,7 @@ WHOOP strap ──Bluetooth──▶ PC (mood-lamp.mjs) ──▶ Hue Bridge ─
 | `npm run hr:test` | Read heart rate over Bluetooth for 60 seconds, no browser |
 | `npm start` | Run the mood lamp. Dashboard at http://localhost:8788. Stop with Ctrl+C |
 | `npm test` | Run the unit tests |
+| `npm run privacy` | Scan every file for private-looking data (also runs automatically before each commit) |
 | `git push` | Back up to GitHub (witchoria) |
 
 ## Status

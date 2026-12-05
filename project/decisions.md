@@ -81,3 +81,11 @@ Each decision and why we made it. Newest discoveries are folded in where they be
 - **Secrets** live in `.env` (Hue key, WHOOP client ID and secret) and `tokens/` (WHOOP tokens), both ignored by git. Scripts write `.env` themselves so secrets never get pasted in chat.
 - **Git:** this folder uses a personal name and email set only for this repo. Pushes use a dedicated SSH key for witchoria, set only in this folder, because the `gh` tool and GitHub Desktop are logged in as the work account.
 - **Repo is public:** no personal health numbers or home network details go in committed files.
+
+## Privacy: what happened and the guard
+
+- **What slipped (2026-12-05):** the bridge's home network address, the resting heart rate, and a few real WHOOP readings (steps, average and max heart rate) ended up in docs, a code comment and test data, and reached GitHub. No secrets, tokens or logs ever did.
+- **Fix:** history was rewritten so those values are replaced everywhere (address → `<bridge-ip>`, numbers → made-up ones), then force-pushed. The local backup of the old history was purged. The owner's name was left in, by choice.
+- **Guard:** a pre-commit check (`.githooks/pre-commit` → `scripts/check-private.mjs`) blocks commits whose added lines contain network addresses (except localhost), emails, UUIDs, WHOOP serials, MAC/bridge ids, or secrets, and blocks any file in `.env`, `tokens/` or `data/`. Tested by trying to commit a fake address, which was blocked.
+- **Limits:** it can't recognize health numbers or names. Rule of thumb: real values only in `.env`, `tokens/`, `data/`; everything committed uses placeholders or made-up examples.
+- **Also worth turning on:** GitHub's Secret Protection and push protection in the repo settings, which catch known token formats.
