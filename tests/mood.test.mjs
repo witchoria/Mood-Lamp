@@ -1,6 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { colorFor, createSmoother, STOPS } from "../lib/mood.mjs";
+import { colorFor, createSmoother, STOPS, stopsFrom, THRESHOLDS } from "../lib/mood.mjs";
+
+test("stopsFrom pairs colors with the fixed thresholds", () => {
+  const stops = stopsFrom(["#000000", "#111111", "#222222", "#333333"]);
+  assert.deepEqual(stops.map((s) => s.at), THRESHOLDS);
+  assert.equal(colorFor(40, stops), "#333333");
+});
 
 test("at or below resting is soft blue", () => {
   assert.equal(colorFor(0), "#5b8def");

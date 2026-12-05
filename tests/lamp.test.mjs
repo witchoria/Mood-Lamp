@@ -69,6 +69,15 @@ test("neutral is sent once, then color comes back", async () => {
   assert.equal(sent[1].dimming.brightness, 40);
 });
 
+test("reset makes the next color send right away, even if unchanged", async () => {
+  const { lamp, sent } = setup();
+  lamp.show("#5b8def");
+  lamp.reset();
+  assert.equal(lamp.show("#5b8def"), true);
+  await flush();
+  assert.equal(sent.length, 2);
+});
+
 test("a failed send reports the error and doesn't throw", async () => {
   const { lamp, errors } = setup({ send: async () => { throw new Error("bridge down"); } });
   assert.doesNotThrow(() => lamp.show("#5b8def"));
