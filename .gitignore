@@ -1,0 +1,7 @@
+# Secrets: never commit these
+.env
+*.secret.json
+tokens/
+
+# Node
+node_modules/

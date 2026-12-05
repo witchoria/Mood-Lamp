@@ -1,0 +1,12 @@
+{
+  "name": "whoop-hue-mood-lamp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A Philips Hue lamp that glows with your WHOOP heart rate. A personal mood ring, not a medical device.",
+  "type": "module",
+  "scripts": {
+    "pair": "node --env-file-if-exists=.env scripts/hue-pair.mjs",
+    "lights": "node --env-file-if-exists=.env scripts/hue-lights.mjs",
+    "color": "node --env-file-if-exists=.env scripts/hue-color.mjs"
+  }
+}
