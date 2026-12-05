@@ -5,3 +5,6 @@ tokens/
 
 # Node
 node_modules/
+
+# Personal health logs: never commit
+data/
