@@ -11,7 +11,8 @@
     "whoop:login": "node --env-file-if-exists=.env scripts/whoop-login.mjs",
     "whoop:check": "node --env-file-if-exists=.env scripts/whoop-check.mjs",
     "hr:test": "node experiments/node-heart-rate-test.mjs",
-    "test": "node --test \"tests/*.test.mjs\""
+    "test": "node --test \"tests/*.test.mjs\"",
+    "start": "node --env-file-if-exists=.env mood-lamp.mjs"
   },
   "dependencies": {
     "@stoprocent/noble": "^2.8.0"
