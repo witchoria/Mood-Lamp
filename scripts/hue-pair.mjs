@@ -10,7 +10,7 @@ const WAIT_SECONDS = 120;
 const ipArg = process.argv[2];
 if (ipArg) saveToEnv("HUE_BRIDGE_IP", ipArg);
 if (!process.env.HUE_BRIDGE_IP) {
-  console.error("Tell me the bridge IP, : npm run pair -- <bridge-ip> (find yours at https://discovery.meethue.com)");
+  console.error("Tell me the bridge IP: npm run pair -- <bridge-ip> (find yours at https://discovery.meethue.com)");
   process.exit(1);
 }
 
