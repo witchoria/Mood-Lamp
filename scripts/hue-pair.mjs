@@ -1,5 +1,5 @@
 // One-time setup: asks the Hue Bridge for an app key and saves it to .env.
-//   npm run pair -- <bridge-ip>
+//   npm run pair -- <bridge-ip>   (find it at https://discovery.meethue.com)
 // Start this, then press the round button on top of the bridge.
 
 import { hueRequest } from "../lib/hue.mjs";
@@ -10,7 +10,7 @@ const WAIT_SECONDS = 120;
 const ipArg = process.argv[2];
 if (ipArg) saveToEnv("HUE_BRIDGE_IP", ipArg);
 if (!process.env.HUE_BRIDGE_IP) {
-  console.error("Tell me the bridge IP, like: npm run pair -- <bridge-ip>");
+  console.error("Tell me the bridge IP, : npm run pair -- <bridge-ip> (find yours at https://discovery.meethue.com)");
   process.exit(1);
 }
 
